@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mundial 2026 Daily</title>
+  <meta name="theme-color" content="#0b1020" />
+  <link rel="manifest" href="/manifest.json" />
+  <style>
+    :root{--bg:#070b16;--card:#11182a;--card2:#18223a;--txt:#f4f7fb;--muted:#9fb0cc;--line:#26324f;--accent:#34d399;--warn:#facc15;--red:#ef4444}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(circle at top,#1b2b4b,#070b16 45%);color:var(--txt)}
+    header{padding:24px 18px 10px;position:sticky;top:0;background:linear-gradient(#070b16 70%,transparent);z-index:3}.brand{display:flex;gap:12px;align-items:center}.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#22c55e,#3b82f6);display:grid;place-items:center;font-weight:900;color:white;box-shadow:0 12px 35px #0008}.title h1{margin:0;font-size:23px}.title p{margin:2px 0 0;color:var(--muted);font-size:13px}.wrap{padding:12px 14px 80px;max-width:980px;margin:auto}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.btn{border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:12px 14px;border-radius:14px;font-weight:700}.btn.primary{background:linear-gradient(135deg,#16a34a,#2563eb);border:0}.pill{display:inline-flex;gap:6px;align-items:center;padding:7px 10px;border-radius:999px;background:#0f172a;border:1px solid var(--line);color:var(--muted);font-size:12px}.grid{display:grid;gap:12px}.card{background:linear-gradient(180deg,#121b30,#0d1425);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:0 16px 50px #0005}.section-title{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;gap:8px}.match{border-top:1px solid var(--line);padding:14px 0}.match:first-of-type{border-top:0}.teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;font-size:17px;font-weight:900}.team:last-child{text-align:right}.score{font-size:24px;background:#090e1a;border:1px solid var(--line);border-radius:14px;padding:7px 10px;min-width:76px;text-align:center}.meta{margin-top:8px;color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:8px}.list{margin:10px 0 0;padding-left:18px;color:#dbe6f7}.muted{color:var(--muted)}.empty{padding:20px;border:1px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}.textarea{width:100%;min-height:170px;background:#080d18;color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:12px;font:14px/1.45 ui-monospace,Menlo,monospace}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:4px}.tab{white-space:nowrap}.tab.active{outline:2px solid #34d399}.small{font-size:12px}.statline{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:7px 0;color:#dbe6f7}.bar{height:7px;background:#1f2a44;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:#34d399}.footer{position:fixed;bottom:0;left:0;right:0;background:#070b16e8;border-top:1px solid var(--line);backdrop-filter:blur(12px);padding:10px 14px;display:flex;justify-content:center;gap:10px}.danger{color:#fecaca}.yellow{color:#fde68a}.hide{display:none}@media(min-width:760px){.grid.two{grid-template-columns:1.3fr .7fr}.title h1{font-size:30px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">26</div><div class="title"><h1>Mundial 2026 Daily</h1><p>Newsletter diario: partidos, goleadores, tarjetas y estadísticas</p></div></div>
+  <div class="toolbar"><button class="btn primary" id="refreshBtn">Actualizar ahora</button><button class="btn" id="sampleBtn">Ver ejemplo</button><button class="btn" id="clearBtn">Limpiar</button></div>
+  <div class="tabs"><button class="btn tab active" data-view="today">Hoy</button><button class="btn tab" data-view="scorers">Goleadores</button><button class="btn tab" data-view="cards">Tarjetas</button><button class="btn tab" data-view="manual">Manual</button></div>
+</header>
+<main class="wrap">
+  <div class="grid two">
+    <section class="card" id="todayView"><h2 class="section-title">Partidos del día <span class="pill" id="lastUpdate">Sin actualizar</span></h2><div id="matches"></div></section>
+    <aside class="card"><h2 class="section-title">Mañana</h2><div id="tomorrow"></div></aside>
+  </div>
+  <section class="card hide" id="scorersView"><h2 class="section-title">Tabla de goleadores</h2><div id="scorers"></div></section>
+  <section class="card hide" id="cardsView"><h2 class="section-title">Tarjetas del torneo</h2><div id="cards"></div></section>
+  <section class="card hide" id="manualView"><h2 class="section-title">Modo manual / respaldo</h2><p class="muted">Pega aquí datos cuando quieras armar tu propio newsletter. La app los guarda en tu teléfono.</p><textarea id="manualText" class="textarea" placeholder="Ejemplo: México 2-1 Corea | Goles: ... | Amarillas: ..."></textarea><div class="toolbar"><button class="btn primary" id="saveManual">Guardar nota</button></div><div id="manualSaved" class="empty">Sin nota guardada.</div></section>
+</main>
+<div class="footer"><span class="pill">Hora CDMX</span><span class="pill">PWA Android</span><span class="pill">Fuente: web vía API proxy</span></div>
+<script>
+const $=s=>document.querySelector(s);const $$=s=>document.querySelectorAll(s);
+const storeKey='worldcupDailyStateV1';
+const state=JSON.parse(localStorage.getItem(storeKey)||'{}');
+function save(){localStorage.setItem(storeKey,JSON.stringify(state));}
+function fmtDate(d){return new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(d));}
+function esc(s){return String(s??'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function teamName(t){return t?.shortDisplayName||t?.displayName||t?.name||'Por definir'}
+function scoreOf(c){return c?.score!==undefined?c.score:'-'}
+function renderMatches(data){const box=$('#matches');const games=data?.today||[];if(!games.length){box.innerHTML='<div class="empty">Aún no hay partidos/resultados disponibles. Toca actualizar durante el Mundial.</div>';return;}box.innerHTML=games.map(g=>{const a=g.competitors?.[0]||{},b=g.competitors?.[1]||{};const stats=g.stats||{};return `<article class="match"><div class="teams"><div class="team">${esc(teamName(a.team))}</div><div class="score">${scoreOf(a)} - ${scoreOf(b)}</div><div class="team">${esc(teamName(b.team))}</div></div><div class="meta"><span>🕒 ${g.date?fmtDate(g.date):'Hora por confirmar'}</span><span>🏟️ ${esc(g.venue||'Estadio por confirmar')}</span><span>📍 ${esc(g.location||'Sede por confirmar')}</span><span>${esc(g.status||'')}</span></div>${g.scorers?.length?`<ul class="list">${g.scorers.map(x=>`<li>⚽ ${esc(x)}</li>`).join('')}</ul>`:''}${g.cards?.length?`<ul class="list">${g.cards.map(x=>`<li>🟨 ${esc(x)}</li>`).join('')}</ul>`:''}${stats.shots?`<div class="meta">📊 Tiros: ${esc(stats.shots)} · Posesión: ${esc(stats.possession||'N/D')}</div>`:''}</article>`}).join('')}
+function renderTomorrow(data){const box=$('#tomorrow');const games=data?.tomorrow||[];box.innerHTML=games.length?games.map(g=>`<div class="match"><b>${esc(g.home)} vs ${esc(g.away)}</b><div class="meta">${g.date?fmtDate(g.date):''} · ${esc(g.venue||'')}</div></div>`).join(''):'<div class="empty">Sin partidos próximos cargados.</div>'}
+function renderLeaders(data){const scorers=data?.scorers||[];$('#scorers').innerHTML=scorers.length?scorers.map((p,i)=>`<div class="statline"><span>${i+1}. ${esc(p.name)}</span><b>${p.goals}</b><span class="muted">${esc(p.team||'')}</span></div>`).join(''):'<div class="empty">Aún sin datos de goleadores.</div>';const cards=data?.cardsTable||[];$('#cards').innerHTML=cards.length?cards.map((p,i)=>`<div class="statline"><span>${i+1}. ${esc(p.name||p.team)}</span><b class="yellow">${p.yellow||0} 🟨</b><b class="danger">${p.red||0} 🟥</b></div>`).join(''):'<div class="empty">Aún sin datos de tarjetas.</div>';}
+function renderAll(){renderMatches(state.data);renderTomorrow(state.data);renderLeaders(state.data);$('#lastUpdate').textContent=state.updatedAt?'Actualizado '+fmtDate(state.updatedAt):'Sin actualizar';$('#manualSaved').textContent=state.manual||'Sin nota guardada.';$('#manualText').value=state.manual||'';}
+async function refresh(){ $('#refreshBtn').textContent='Actualizando...'; try{const res=await fetch('/api/live',{cache:'no-store'});const data=await res.json();state.data=data;state.updatedAt=new Date().toISOString();save();renderAll();}catch(e){alert('No se pudo actualizar. Revisa internet o Vercel.');} finally{$('#refreshBtn').textContent='Actualizar ahora';}}
+function sample(){state.data={today:[{date:new Date().toISOString(),venue:'Estadio Azteca',location:'CDMX, México',status:'Final',competitors:[{team:{displayName:'México'},score:2},{team:{displayName:'Corea del Sur'},score:1}],scorers:['México: Giménez 18\'', 'México: Álvarez 71\'', 'Corea: Son 80\''],cards:['México: Montes 44\'', 'Corea: Kim 60\''],stats:{shots:'14 - 9',possession:'55% - 45%'}}],tomorrow:[{home:'Brasil',away:'Bélgica',date:new Date(Date.now()+86400000).toISOString(),venue:'MetLife Stadium'}],scorers:[{name:'S. Giménez',team:'México',goals:2},{name:'Mbappé',team:'Francia',goals:1}],cardsTable:[{team:'México',yellow:1,red:0},{team:'Corea del Sur',yellow:1,red:0}]};state.updatedAt=new Date().toISOString();save();renderAll();}
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');['today','scorers','cards','manual'].forEach(v=>$('#'+v+'View').classList.toggle('hide',v!==b.dataset.view));});
+$('#refreshBtn').onclick=refresh;$('#sampleBtn').onclick=sample;$('#clearBtn').onclick=()=>{localStorage.removeItem(storeKey);location.reload();};$('#saveManual').onclick=()=>{state.manual=$('#manualText').value;save();renderAll();};
+if('serviceWorker'in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}renderAll();
+</script>
+</body></html>
